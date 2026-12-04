@@ -53,6 +53,7 @@ class Settings:
     openai_api_key: str | None = None
     openai_reasoning_effort: str | None = "low"
     cassette_path: str = ""
+    embedder: str = "lsa"  # lsa | bge-small | titan
     ai_enabled_default: bool = True
     shadow_mode_default: bool = True
     policy_path: Path = field(default_factory=lambda: DATA_DIR / "policy" / "handbook.md")
@@ -93,6 +94,7 @@ class Settings:
             openai_api_key=get_secret("OPENAI_API_KEY"),
             openai_reasoning_effort=os.environ.get("OPENAI_REASONING_EFFORT", "low") or None,
             cassette_path=os.environ.get("CASSETTE_PATH", ""),
+            embedder=os.environ.get("EMBEDDER", "lsa"),
             ai_enabled_default=_bool("AI_ENABLED", True),
             shadow_mode_default=_bool("SHADOW_MODE", True),
             oidc=oidc,
