@@ -168,3 +168,10 @@ def test_shadow_mode_queue_order_ignores_ai_flags():
     svc.update_ai_settings(ai_enabled=None, shadow_mode=False, actor="admin-1")
     advisory = svc.submit(claim(amount="1100", receipt_id="R-0102"), employee_id="emp-1", now=NOW)
     assert advisory.queue_priority == 1
+
+
+def test_citation_parsing_handles_grouped_ids():
+    from claimreview.review.assistant import cited_ids
+
+    text = "No [never-reimbursed-1, meals-2]. Limits differ [lodging-1][meals-2]. Not a cite: [see below]."
+    assert cited_ids(text) == ["never-reimbursed-1", "meals-2", "lodging-1"]

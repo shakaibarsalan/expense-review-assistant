@@ -39,7 +39,7 @@ from claimreview.store.base import AiSettings
 from claimreview.store.memory import MemoryRepository
 
 CLAIMS = DATA_DIR / "claims" / "labelled.jsonl"
-DEFAULT_CASSETTE = DATA_DIR / "cassettes" / f"{PROMPT_VERSION}__groq-gpt-oss-120b.jsonl"
+DEFAULT_CASSETTE = DATA_DIR / "cassettes" / f"{PROMPT_VERSION}__gemini-3.5-flash-lite.jsonl"
 RECS = ("approve", "request_info", "review")
 SWEEP = [round(0.1 * i, 1) for i in range(1, 10)]
 

@@ -24,7 +24,14 @@ ASSISTANT_SYSTEM = """You answer employees' questions about the expense policy o
 
 Search the handbook with search_policy before you answer; use get_category_limit when the question is about an amount. Answer in one to four plain sentences. After each statement, cite the excerpt it comes from in square brackets, like [meals-1]. Cite only IDs that search_policy returned. If the handbook does not answer the question, say so and suggest asking the finance team."""
 
-CITATION = re.compile(r"\[([a-z0-9]+(?:-[a-z0-9]+)*-\d+)\]")
+CHUNK_ID = r"[a-z0-9]+(?:-[a-z0-9]+)*-\d+"
+# One ID per bracket, or several separated by commas: [meals-1] or [meals-1, meals-2].
+CITATION = re.compile(rf"\[\s*({CHUNK_ID}(?:\s*,\s*{CHUNK_ID})*)\s*\]")
+
+
+def cited_ids(text: str) -> list[str]:
+    ids = [cid.strip() for group in CITATION.findall(text) for cid in group.split(",")]
+    return list(dict.fromkeys(ids))
 
 
 class SearchInput(BaseModel):
@@ -113,7 +120,7 @@ class PolicyAssistant:
             if call.name == "search_policy" and isinstance(call.output, dict)
             for r in call.output["results"]
         }
-        cited = list(dict.fromkeys(CITATION.findall(answer)))
+        cited = cited_ids(answer)
         citations = [Citation(c, self.index.get(c).section, self.index.get(c).text) for c in cited if c in seen and self.index.get(c)]
         unverified = [c for c in cited if c not in seen]
         return PolicyAnswer(
