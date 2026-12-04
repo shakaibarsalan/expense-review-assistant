@@ -87,7 +87,9 @@ The threshold sweep shows the model's likelihoods are close to binary: anything 
 
 The offline default (LSA: TF-IDF plus SVD, numpy only) keeps CI free of model downloads, and on a handbook this small it is barely better than keywords. A real embedding model (bge-small through fastembed, `EMBEDDER=bge-small`) is clearly better, and on this set the vector side alone beats the hybrid at hit@1. With 33 short chunks that is not a strong reason to drop BM25: exact terms like "PKR 2,500" or "visa fee" are where keyword search earns its place.
 
-<!-- ASSISTANT_EVAL -->
+### Policy answers
+
+The policy assistant on the same 40 questions (`evals/assistant_eval.py`), Gemini 3.5 Flash-Lite, recorded and replayed like the claims: every answer searched the handbook first, all 40 cited at least one excerpt that the question was labelled with, and none cited an excerpt the tools hadn't returned. It took 2.08 model turns per question on average. The test only checks that a relevant source is cited; it does not grade whether the sentence is right.
 
 ## The CI gate
 

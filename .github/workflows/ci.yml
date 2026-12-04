@@ -34,6 +34,8 @@ jobs:
         run: python -m evals.run_eval --check-baseline evals/baseline.json
       - name: Retrieval regression gate
         run: python -m evals.rag_eval --check-baseline evals/rag_baseline.json
+      - name: Policy assistant grounding gate (recorded tool-use loops)
+        run: python -m evals.assistant_eval --check-baseline evals/assistant_baseline.json
 
   frontend:
     runs-on: ubuntu-latest
