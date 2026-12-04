@@ -32,6 +32,10 @@ jobs:
         run: pytest
       - name: Eval regression gate (recorded answers, synthetic set)
         run: python -m evals.run_eval --check-baseline evals/baseline.json
+      - name: Same gate, second model
+        run: >
+          python -m evals.run_eval --cassette data/cassettes/judge-v1__groq-gpt-oss-120b.jsonl
+          --check-baseline evals/baseline-gpt-oss-120b.json
       - name: Retrieval regression gate
         run: python -m evals.rag_eval --check-baseline evals/rag_baseline.json
       - name: Policy assistant grounding gate (recorded tool-use loops)

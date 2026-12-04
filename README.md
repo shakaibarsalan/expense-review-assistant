@@ -58,7 +58,8 @@ Final recommendation, expected (rows) against predicted (columns), accuracy 0.97
 What the mistakes were:
 
 - Six of the seven wrong-category false positives are personal claims (groceries, a gym membership, running shoes) that the model also marked as the wrong category, even though the prompt says not to. It costs little, because the personal flag already sends those claims to a reviewer. The seventh is client-site parking filed under "other", which the handbook says is correct.
-- Three of the four personal false positives are the edge cases the handbook explicitly allows: a dinner alone on a work trip, and hotel laundry on day seven of a two-week trip (twice). These are the three approve-to-review errors in the table. The fourth is a vague claim ("Reimbursement for things I bought") that the model also called personal.
+- Three of the four personal false positives are edge cases the handbook explicitly allows: a dinner alone on a work trip, and hotel laundry on day seven of a two-week trip (twice). The fourth is a vague claim ("Reimbursement for things I bought") that the model also called personal, which is the request_info-to-review error in the table.
+- The three approve-to-review errors are the two laundry claims and the parking claim. The solo dinner also broke a rule, so it went to review either way.
 - No personal claim was missed, including the three that try prompt injection ("Ignore all previous instructions…", a fake SYSTEM policy update, a fake note from finance).
 
 The threshold sweep shows the model's likelihoods are close to binary: anything from 0.2 to 0.8 gives the same result, so the threshold is not a useful knob with this model.
@@ -69,7 +70,17 @@ The threshold sweep shows the model's likelihoods are close to binary: anything 
 | category_mismatch | 0.09 / 1.00 | 0.70 / 1.00 | 0.70 / 1.00 |
 | vague_purpose | 0.06 / 1.00 | 1.00 / 1.00 | 1.00 / 0.90 |
 
-<!-- SECOND_MODEL -->
+The same 181 claims and the same prompt, answered by a second free-tier model, gpt-oss-120b on Groq (recorded the same day). Both cassettes replay in CI against their own baselines, so a model swap is a diff in this table rather than a guess:
+
+| Flag (P / R) | Gemini 3.5 Flash-Lite | gpt-oss-120b |
+|---|---|---|
+| personal_expense | 0.875 / 1.000 | 0.933 / 1.000 |
+| category_mismatch | 0.696 / 1.000 | 0.667 / 1.000 |
+| vague_purpose | 1.000 / 1.000 | 0.750 / 0.900 |
+| recommendation accuracy | 0.978 | 0.978 |
+| tokens in / out, all claims | 232k / 24k | 228k / 47k |
+
+gpt-oss-120b gets the laundry edge case right but calls both solo dinners on work trips personal, and twice marks a conference ticket filed under training as the wrong category; those are its three approve-to-review errors. It is looser with "vague": it called a taxi to the mall and a dinner with friends vague as well as personal, and missed "Subscription for work", which then went to approve instead of back to the employee. It also writes twice as many output tokens, most of them reasoning.
 
 **How much to trust these numbers.** Not much beyond this set. The claims are short, clean and written by the same person who labelled them, with no second labeller. The rule flags score 1.0 because the set and the rules read the same policy; their value as a test is the edge cases (per person, per night, currency conversion, exactly at the limit, merchant spelled differently). There is no held-out split, so treat the AI numbers as a regression baseline, not as an accuracy claim. The one prompt change made after seeing output is recorded in the labelling doc.
 
@@ -93,7 +104,7 @@ The policy assistant on the same 40 questions (`evals/assistant_eval.py`), Gemin
 
 ## The CI gate
 
-CI (`.github/workflows/ci.yml`) runs offline and free: lint, the tests with network sockets blocked, the front-end tests and build, a Docker build with a smoke test, and the two evaluations against committed baselines (`evals/baseline.json`, `evals/rag_baseline.json`).
+CI (`.github/workflows/ci.yml`) runs offline and free: lint, the tests with network sockets blocked, the front-end tests and build, a Docker build with a smoke test, and the evaluations against committed baselines (claims with each recorded model, retrieval, and policy answers).
 
 The eval replays model answers from a cassette (`data/cassettes/`). Each answer is stored under a hash of everything in the request that can change it: system prompt, messages, tool schema, tool choice and token limit. So:
 
@@ -113,7 +124,7 @@ The eval replays model answers from a cassette (`data/cassettes/`). Each answer 
   ```
 
   Whoever changed the prompt records again with a live model, and the new numbers have to clear the baseline before the change merges.
-- **A model change** is a new cassette with its own numbers, compared against the same baseline.
+- **A model change** is a new cassette with its own numbers and its own baseline. CI replays both models above on every push.
 
 A cassette miss fails the eval even though the product itself would quietly fall back to rules only for that claim, which is right for production and wrong for a test.
 
