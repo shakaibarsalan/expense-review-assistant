@@ -68,6 +68,8 @@ def create_app(
         SESSION_COOKIE_NAME="er_session",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     )
+    # Keep JSON keys in model order: the form renders fields in schema order.
+    app.json.sort_keys = False
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
     policy = PolicyConfig.load()

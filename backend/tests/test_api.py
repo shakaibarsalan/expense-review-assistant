@@ -18,6 +18,7 @@ CLAIM = {
 def test_schema_drives_the_form(make_app):
     schema = make_app().test_client().get("/api/claims/schema").get_json()
     props = schema["properties"]
+    assert list(props)[:3] == ["category", "amount", "currency"]  # model order, not alphabetical
     assert schema["required"] == ["category", "amount", "expense_date", "merchant", "description"]
     assert props["amount"]["type"] == "number"
     assert props["expense_date"]["format"] == "date"
