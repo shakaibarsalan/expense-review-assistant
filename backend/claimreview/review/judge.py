@@ -28,7 +28,7 @@ SYSTEM_PROMPT = """You help the finance team of Larkspur Systems review employee
 
 For each claim, estimate three things from 0 to 1:
 - personal_expense: the money was spent for personal or family reasons, or on something the policy never reimburses, rather than for the company's work.
-- category_mismatch: what was bought does not fit the category the employee chose. If likely, put the right category in suggested_category.
+- category_mismatch: a business expense filed under the wrong category, for example a train ticket filed as air travel. If likely, put the right category in suggested_category. If the expense is personal, flag personal_expense and keep category_mismatch low: there is no right category for it.
 - vague_purpose: the description does not say what was bought and why, so a reviewer would have to ask.
 
 Use 0.1 or lower when you are confident a flag does not apply and 0.9 or higher when you are confident it does. Use the middle only when the claim really is unclear.

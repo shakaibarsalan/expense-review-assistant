@@ -25,8 +25,14 @@ class Hit:
 
 
 def _ranks(scores: np.ndarray) -> list[int]:
-    """Indices sorted best first; ties keep document order so results are stable."""
-    return sorted(range(len(scores)), key=lambda i: (-scores[i], i))
+    """Indices sorted best first; ties keep document order so results are stable.
+
+    Scores are rounded first so the ranking is the same on every platform:
+    BLAS builds differ in the last bits of an SVD, and a flipped near-tie would
+    change the prompt and miss the recorded cassette.
+    """
+    rounded = np.round(scores, 6)
+    return sorted(range(len(rounded)), key=lambda i: (-rounded[i], i))
 
 
 class PolicyIndex:

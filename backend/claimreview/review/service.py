@@ -145,6 +145,19 @@ class ReviewService:
     ) -> ClaimRecord:
         now = now or datetime.now(UTC)
         decision, judged = self.evaluate(claim, employee_id, now)
+        return self.store(claim, decision, judged, employee_id=employee_id, employee_name=employee_name, now=now, claim_id=claim_id)
+
+    def store(
+        self,
+        claim: ClaimIn,
+        decision: Decision,
+        judged: Any,
+        *,
+        employee_id: str,
+        employee_name: str = "",
+        now: datetime,
+        claim_id: str | None = None,
+    ) -> ClaimRecord:
         record = ClaimRecord(
             id=claim_id or new_claim_id(now),
             employee_id=employee_id,
