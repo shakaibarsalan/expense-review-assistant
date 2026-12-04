@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from collections import Counter
 from datetime import datetime
@@ -37,6 +36,7 @@ from claimreview.review.service import ReviewService
 from claimreview.schemas import AI_FLAGS, ALL_FLAGS, ClaimIn
 from claimreview.store.base import AiSettings
 from claimreview.store.memory import MemoryRepository
+from evals.providers import live_provider
 
 CLAIMS = DATA_DIR / "claims" / "labelled.jsonl"
 DEFAULT_CASSETTE = DATA_DIR / "cassettes" / f"{PROMPT_VERSION}__gemini-3.5-flash-lite.jsonl"
@@ -173,7 +173,7 @@ def make_baseline(s: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", choices=["recorded", "live"], default="recorded")
+    ap.add_argument("--provider", choices=["recorded", "live", "bedrock"], default="recorded")
     ap.add_argument("--cassette", type=Path, default=DEFAULT_CASSETTE)
     ap.add_argument("--record", action="store_true", help="with --provider live: save answers to --cassette")
     ap.add_argument("--claims", type=Path, default=CLAIMS)
@@ -189,14 +189,7 @@ def main(argv: list[str] | None = None) -> int:
         shown = args.cassette.relative_to(REPO_ROOT) if args.cassette.is_relative_to(REPO_ROOT) else args.cassette
         source = f"replayed from {shown} ({provider.meta.get('model')}, recorded {provider.meta.get('recorded_at')})"
     else:
-        from claimreview.llm.openai_compat import OpenAICompatProvider
-
-        live = OpenAICompatProvider(
-            base_url=os.environ.get("OPENAI_BASE_URL", "https://api.groq.com/openai/v1"),
-            model=os.environ.get("OPENAI_MODEL", "openai/gpt-oss-120b"),
-            api_key=os.environ.get("OPENAI_API_KEY"),
-            reasoning_effort=os.environ.get("OPENAI_REASONING_EFFORT", "low") or None,
-        )
+        live = live_provider(args.provider)
         provider = RecordingProvider(live, args.cassette, note="synthetic eval set") if args.record else live
         source = f"live {live.model}"
 

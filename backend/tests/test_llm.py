@@ -250,3 +250,18 @@ def test_cassette_records_then_replays_and_misses_on_prompt_change(tmp_path):
 
     with pytest.raises(CassetteMiss):
         call_structured(replay, system="v2 prompt", user_content=[{"text": "c"}], tool=TOOL, model_cls=Assessment)
+
+
+def test_missing_aws_credentials_is_an_llm_error(monkeypatch):
+    from botocore.exceptions import NoCredentialsError
+
+    client = bedrock_client()
+    provider = BedrockConverseProvider("us.anthropic.claude-haiku-5-5", client=client)
+
+    def no_creds(**_):
+        raise NoCredentialsError()
+
+    monkeypatch.setattr(client, "converse", no_creds)
+    with pytest.raises(LLMError) as exc:
+        provider.converse(ConverseRequest(system="s", messages=[{"role": "user", "content": [{"text": "x"}]}]))
+    assert not exc.value.retryable

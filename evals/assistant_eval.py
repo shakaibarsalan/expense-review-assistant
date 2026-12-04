@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -22,13 +21,14 @@ from claimreview.llm.cassette import CassetteMiss, RecordingProvider, ReplayProv
 from claimreview.rag.index import PolicyIndex
 from claimreview.review.assistant import PolicyAssistant
 from claimreview.review.policy import PolicyConfig
+from evals.providers import live_provider
 
 DEFAULT_CASSETTE = DATA_DIR / "cassettes" / "assistant-v1__gemini-3.5-flash-lite.jsonl"
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", choices=["recorded", "live"], default="recorded")
+    ap.add_argument("--provider", choices=["recorded", "live", "bedrock"], default="recorded")
     ap.add_argument("--cassette", type=Path, default=DEFAULT_CASSETTE)
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--limit", type=int)
@@ -41,14 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.provider == "recorded":
         provider = ReplayProvider(args.cassette)
     else:
-        from claimreview.llm.openai_compat import OpenAICompatProvider
-
-        live = OpenAICompatProvider(
-            base_url=os.environ.get("OPENAI_BASE_URL", "https://api.groq.com/openai/v1"),
-            model=os.environ.get("OPENAI_MODEL", "openai/gpt-oss-120b"),
-            api_key=os.environ.get("OPENAI_API_KEY"),
-            reasoning_effort=os.environ.get("OPENAI_REASONING_EFFORT", "low") or None,
-        )
+        live = live_provider(args.provider)
         provider = RecordingProvider(live, args.cassette, note="policy assistant, synthetic handbook") if args.record else live
 
     assistant = PolicyAssistant(provider, PolicyIndex.from_markdown(DATA_DIR / "policy" / "handbook.md"), PolicyConfig.load())

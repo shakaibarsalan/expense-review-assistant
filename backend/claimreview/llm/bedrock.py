@@ -15,7 +15,12 @@ from __future__ import annotations
 from typing import Any
 
 from botocore.config import Config
-from botocore.exceptions import ClientError, EndpointConnectionError, ReadTimeoutError
+from botocore.exceptions import (
+    BotoCoreError,
+    ClientError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
 
 from .types import ConverseRequest, ConverseResponse, LLMError
 
@@ -82,6 +87,8 @@ class BedrockConverseProvider:
             raise LLMError(f"bedrock {code}: {exc}", retryable=code in RETRYABLE_CODES) from exc
         except (EndpointConnectionError, ReadTimeoutError) as exc:
             raise LLMError(f"bedrock connection: {exc}", retryable=True) from exc
+        except BotoCoreError as exc:  # missing credentials, bad config
+            raise LLMError(f"bedrock: {exc}") from exc
         usage = resp.get("usage", {})
         return ConverseResponse(
             stop_reason=resp["stopReason"],
