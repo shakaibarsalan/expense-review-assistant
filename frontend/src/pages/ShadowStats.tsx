@@ -7,6 +7,13 @@ type Settings = { ai_enabled: boolean; shadow_mode: boolean; model: string | nul
 
 const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
+// Outcome keys look like "review_reject" or "request_info_approve": AI recommendation, then reviewer decision.
+function outcomeLabel(key: string): string {
+  const ai = ["request_info", "approve", "review"].find((r) => key.startsWith(`${r}_`)) ?? key;
+  const human = key.slice(ai.length + 1);
+  return `AI said ${ai.replace("_", " ")}, reviewer chose ${human.replace("_", " ")}`;
+}
+
 export function ShadowStats({ user }: { user: User }) {
   const [data, setData] = useState<{ settings: Settings; stats: Bucket[] } | null>(null);
   const load = () => api.get<{ settings: Settings; stats: Bucket[] }>("/api/admin/shadow-stats").then(setData);
@@ -52,7 +59,7 @@ export function ShadowStats({ user }: { user: User }) {
             </tbody>
           </table>
           <p className="muted small">
-            AI recommendation vs reviewer decision: {Object.entries(b.outcomes).map(([k, v]) => `${k.replace("_", " → ")}: ${v}`).join(", ") || "none"}
+            {Object.entries(b.outcomes).map(([k, v]) => `${outcomeLabel(k)}: ${v}`).join("; ") || "No outcomes yet."}
           </p>
         </div>
       ))}
