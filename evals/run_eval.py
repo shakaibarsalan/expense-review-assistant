@@ -62,10 +62,7 @@ def run(provider: LLMProvider, rows: list[dict[str, Any]]) -> list[dict[str, Any
     for row in rows:
         now = datetime.fromisoformat(row["submitted_at"])
         claim = ClaimIn.model_validate(row["claim"], context={"today": now.date()})
-        try:
-            decision, judged = service.evaluate(claim, row["employee_id"], now)
-        except CassetteMiss:
-            raise
+        decision, judged = service.evaluate(claim, row["employee_id"], now)
         service.store(claim, decision, judged, employee_id=row["employee_id"], now=now, claim_id=row["id"])
         scores = {}
         if judged is not None:
@@ -189,7 +186,8 @@ def main(argv: list[str] | None = None) -> int:
     rows = load_claims(args.claims)[: args.limit]
     if args.provider == "recorded":
         provider: LLMProvider = ReplayProvider(args.cassette)
-        source = f"replayed from {args.cassette.relative_to(REPO_ROOT)} ({provider.meta.get('model')}, recorded {provider.meta.get('recorded_at')})"
+        shown = args.cassette.relative_to(REPO_ROOT) if args.cassette.is_relative_to(REPO_ROOT) else args.cassette
+        source = f"replayed from {shown} ({provider.meta.get('model')}, recorded {provider.meta.get('recorded_at')})"
     else:
         from claimreview.llm.openai_compat import OpenAICompatProvider
 
@@ -206,6 +204,11 @@ def main(argv: list[str] | None = None) -> int:
         results = run(provider, rows)
     except CassetteMiss as exc:
         print(f"EVAL FAILED: {exc}")
+        return 1
+    misses = getattr(provider, "misses", [])
+    if misses:
+        print(f"EVAL FAILED: {len(misses)} requests have no recorded answer in {args.cassette}. The prompt, "
+              "tool schema or retrieved excerpts changed since recording; re-record with --provider live --record.")
         return 1
     summary = summarize(results, Thresholds())
     print_summary(summary, source)

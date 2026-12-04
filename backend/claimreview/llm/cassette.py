@@ -63,11 +63,15 @@ class ReplayProvider:
             raise LLMError(f"cassette {self.path} is empty or missing")
         self.model = self.meta.get("model", "recorded")
         self.used: set[str] = set()
+        self.misses: list[str] = []
 
     def converse(self, request: ConverseRequest) -> ConverseResponse:
         key = request_key(request)
         data = self.entries.get(key)
         if data is None:
+            # Kept as well as raised: callers that turn model errors into a
+            # rules-only fallback would otherwise hide a stale cassette.
+            self.misses.append(key)
             raise CassetteMiss(key, self.path)
         self.used.add(key)
         return ConverseResponse.from_dict(data)

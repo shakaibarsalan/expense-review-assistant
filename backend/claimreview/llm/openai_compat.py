@@ -24,15 +24,19 @@ def to_openai_messages(system: str, messages: list[dict[str, Any]]) -> list[dict
     for msg in messages:
         if msg["role"] == "assistant":
             text = "".join(b["text"] for b in msg["content"] if "text" in b)
-            calls = [
-                {
+            calls = []
+            for b in msg["content"]:
+                if "toolUse" not in b:
+                    continue
+                call = {
                     "id": b["toolUse"]["toolUseId"],
                     "type": "function",
                     "function": {"name": b["toolUse"]["name"], "arguments": json.dumps(b["toolUse"]["input"])},
                 }
-                for b in msg["content"]
-                if "toolUse" in b
-            ]
+                if "openaiExtra" in b:
+                    # Provider data that must go back unchanged, such as Gemini's thought_signature.
+                    call["extra_content"] = b["openaiExtra"]
+                calls.append(call)
             entry: dict[str, Any] = {"role": "assistant", "content": text or None}
             if calls:
                 entry["tool_calls"] = calls
@@ -74,7 +78,10 @@ def from_openai_response(data: dict[str, Any], model: str) -> ConverseResponse:
             args = json.loads(raw)
         except json.JSONDecodeError:
             args = {"__invalid_json__": raw}
-        content.append({"toolUse": {"toolUseId": call["id"], "name": call["function"]["name"], "input": args}})
+        block: dict[str, Any] = {"toolUse": {"toolUseId": call["id"], "name": call["function"]["name"], "input": args}}
+        if call.get("extra_content"):
+            block["openaiExtra"] = call["extra_content"]
+        content.append(block)
     has_calls = any("toolUse" in b for b in content)
     stop = "tool_use" if has_calls else FINISH_TO_STOP.get(choice.get("finish_reason") or "stop", "end_turn")
     u = data.get("usage") or {}
@@ -84,6 +91,18 @@ def from_openai_response(data: dict[str, Any], model: str) -> ConverseResponse:
         "totalTokens": u.get("total_tokens", 0),
     }
     return ConverseResponse(stop_reason=stop, content=content, usage=usage, model=model)
+
+
+def _error_body(resp: httpx.Response) -> dict[str, Any]:
+    """The `error` object of an error response. Some servers wrap it in a list."""
+    try:
+        data = resp.json()
+    except ValueError:
+        return {}
+    if isinstance(data, list):
+        data = data[0] if data else {}
+    err = data.get("error") if isinstance(data, dict) else None
+    return err if isinstance(err, dict) else {}
 
 
 class OpenAICompatProvider:
@@ -141,7 +160,7 @@ class OpenAICompatProvider:
                 time.sleep(min(wait, 60))
                 continue
             if resp.status_code == 400:
-                err = (resp.json().get("error") or {}) if resp.headers.get("content-type", "").startswith("application/json") else {}
+                err = _error_body(resp)
                 if err.get("code") == "tool_use_failed":
                     # The model produced a tool call the server could not parse.
                     # Hand it back as text so the caller's validation retry handles it.
