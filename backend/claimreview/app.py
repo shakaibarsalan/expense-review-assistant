@@ -43,6 +43,10 @@ def build_repo(settings: Settings):
         from .store.memory import MemoryRepository
 
         return MemoryRepository()
+    if settings.storage == "dynamodb":
+        from .store.dynamo import DynamoRepository
+
+        return DynamoRepository(settings.dynamodb_table, region=settings.aws_region, endpoint_url=settings.dynamodb_endpoint)
     raise ValueError(f"unknown STORAGE {settings.storage!r}")
 
 
