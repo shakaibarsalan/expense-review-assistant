@@ -31,7 +31,8 @@ class CassetteMiss(LLMError):
     def __init__(self, key: str, path: Path):
         super().__init__(
             f"no recorded response for request {key} in {path}. The prompt, tools or input "
-            "changed since recording; run scripts/record_cassette.py with a live provider."
+            "changed since recording; record again with a live model "
+            "(python -m evals.run_eval --provider live --record)."
         )
         self.key = key
 
