@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+evals/reports/
+node_modules/
+frontend/dist/
+backend/claimreview/static/
+.DS_Store
