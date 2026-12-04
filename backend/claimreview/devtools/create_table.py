@@ -1,6 +1,6 @@
 """Create the DynamoDB table and its GSIs. Used by docker-compose against DynamoDB Local.
 
-    DYNAMODB_ENDPOINT=http://localhost:8000 python scripts/create_table.py
+    DYNAMODB_ENDPOINT=http://localhost:8000 python -m claimreview.devtools.create_table
 """
 
 import os

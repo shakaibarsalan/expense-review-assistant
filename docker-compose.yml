@@ -1,0 +1,62 @@
+# Local stack: API + React app on :8080, DynamoDB Local, and a mock OIDC provider on :9000.
+#
+#   cp .env.example .env      # optional: a free Groq or Gemini key for live AI
+#   docker compose up --build
+#   open http://localhost:8080 and sign in as Ayesha (employee), Bilal (reviewer) or Sana (admin)
+
+x-aws: &aws
+  AWS_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:2.5.3
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports: ["8000:8000"]
+
+  table-init:
+    build: .
+    command: ["python", "-m", "claimreview.devtools.create_table"]
+    environment:
+      <<: *aws
+      DYNAMODB_ENDPOINT: http://dynamodb:8000
+    depends_on: [dynamodb]
+    restart: on-failure
+
+  mock-idp:
+    build: .
+    command: ["python", "-m", "claimreview.devtools.mock_idp"]
+    environment:
+      MOCK_IDP_HOST: 0.0.0.0
+      MOCK_IDP_PUBLIC_URL: http://localhost:9000      # what the browser and the token `iss` use
+      MOCK_IDP_INTERNAL_URL: http://mock-idp:9000     # what the API container calls
+      MOCK_IDP_REDIRECT_URIS: http://localhost:8080/auth/callback,http://localhost:5173/auth/callback
+    ports: ["9000:9000"]
+    healthcheck:
+      disable: true
+
+  api:
+    build: .
+    ports: ["8080:8080"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *aws
+      APP_ENV: development
+      STORAGE: dynamodb
+      DYNAMODB_ENDPOINT: http://dynamodb:8000
+      OIDC_ISSUER: http://localhost:9000
+      OIDC_DISCOVERY_URL: http://mock-idp:9000/.well-known/openid-configuration
+      OIDC_CLIENT_ID: expense-review-local
+      OIDC_REDIRECT_URI: http://localhost:8080/auth/callback
+      OIDC_AUDIENCE: api://expense-review
+      SESSION_COOKIE_SECURE: "false"
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-local-dev-only-change-me-0123456789abcdef}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+    depends_on:
+      table-init:
+        condition: service_completed_successfully
+      mock-idp:
+        condition: service_started

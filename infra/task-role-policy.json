@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ClaudeOnBedrock",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel"],
+      "Resource": [
+        "arn:aws:bedrock:*:<ACCOUNT_ID>:inference-profile/global.anthropic.claude-opus-5-5",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-opus-5-5",
+        "arn:aws:bedrock:*::foundation-model/amazon.titan-embed-text-v2:0"
+      ]
+    },
+    {
+      "Sid": "AppTable",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query"],
+      "Resource": [
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/expense-review",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/expense-review/index/*"
+      ]
+    }
+  ]
+}

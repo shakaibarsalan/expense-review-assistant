@@ -1,0 +1,77 @@
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via httpx
+blinker==1.9.0
+    # via flask
+boto3==1.44.18
+    # via claimreview (pyproject.toml)
+botocore==1.44.18
+    # via
+    #   boto3
+    #   s3transfer
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+cffi==2.1.1
+    # via cryptography
+click==8.5.1
+    # via flask
+cryptography==51.0.1
+    # via pyjwt
+flask==3.1.3
+    # via claimreview (pyproject.toml)
+gunicorn==27.0.1
+    # via claimreview (pyproject.toml)
+h11==0.16.0
+    # via httpcore
+httpcore==1.0.9
+    # via httpx
+httpx==0.29.0
+    # via claimreview (pyproject.toml)
+idna==3.21
+    # via
+    #   anyio
+    #   httpx
+itsdangerous==2.2.0
+    # via flask
+jinja2==3.1.6
+    # via flask
+jmespath==1.1.0
+    # via
+    #   boto3
+    #   botocore
+markupsafe==3.0.4
+    # via
+    #   flask
+    #   jinja2
+    #   werkzeug
+numpy==2.5.5
+    # via claimreview (pyproject.toml)
+pycparser==3.12
+    # via cffi
+pydantic==2.14.4
+    # via claimreview (pyproject.toml)
+pydantic-core==2.50.5
+    # via pydantic
+pyjwt==2.15.1
+    # via claimreview (pyproject.toml)
+python-dateutil==2.9.0.post0
+    # via botocore
+s3transfer==0.19.3
+    # via boto3
+six==1.17.0
+    # via python-dateutil
+typing-extensions==4.16.0
+    # via
+    #   anyio
+    #   pydantic
+    #   pydantic-core
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
+urllib3==2.8.0
+    # via botocore
+werkzeug==3.1.9
+    # via flask

@@ -1,0 +1,55 @@
+{
+  "family": "expense-review",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": { "operatingSystemFamily": "LINUX", "cpuArchitecture": "ARM64" },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/expense-review-execution",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/expense-review-task",
+  "containerDefinitions": [
+    {
+      "name": "api",
+      "image": "<ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/expense-review:latest",
+      "essential": true,
+      "readonlyRootFilesystem": true,
+      "user": "10001",
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "environment": [
+        { "name": "APP_ENV", "value": "production" },
+        { "name": "AWS_REGION", "value": "<REGION>" },
+        { "name": "STORAGE", "value": "dynamodb" },
+        { "name": "DYNAMODB_TABLE", "value": "expense-review" },
+        { "name": "LLM_PROVIDER", "value": "bedrock" },
+        { "name": "BEDROCK_MODEL_ID", "value": "global.anthropic.claude-opus-5-5" },
+        { "name": "AI_ENABLED", "value": "true" },
+        { "name": "SHADOW_MODE", "value": "true" },
+        { "name": "OIDC_ISSUER", "value": "https://<YOUR_OKTA_DOMAIN>/oauth2/default" },
+        { "name": "OIDC_CLIENT_ID", "value": "<OKTA_CLIENT_ID>" },
+        { "name": "OIDC_REDIRECT_URI", "value": "https://<APP_HOST>/auth/callback" },
+        { "name": "OIDC_AUDIENCE", "value": "api://default" },
+        { "name": "OIDC_REVIEWER_GROUP", "value": "expense-reviewers" },
+        { "name": "OIDC_ADMIN_GROUP", "value": "expense-admins" }
+      ],
+      "secrets": [
+        { "name": "FLASK_SECRET_KEY", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:expense-review/app:FLASK_SECRET_KEY::" },
+        { "name": "OIDC_CLIENT_SECRET", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:expense-review/app:OIDC_CLIENT_SECRET::" }
+      ],
+      "healthCheck": {
+        "command": ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/expense-review",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "api"
+        }
+      }
+    }
+  ]
+}
