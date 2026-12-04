@@ -1,0 +1,19 @@
+{
+  "_note": "Synthetic policy for a made-up company. Every number here is also written in handbook.md; a test checks they agree.",
+  "base_currency": "PKR",
+  "fx_to_pkr": { "PKR": 1, "USD": 280, "EUR": 300, "GBP": 355, "AED": 76 },
+  "receipt_required_above_pkr": 2500,
+  "late_after_days": 60,
+  "limits_pkr": {
+    "meals": { "per": "person", "amount": 3500 },
+    "client_entertainment": { "per": "person", "amount": 6000 },
+    "lodging": { "per": "night", "amount": 25000 },
+    "travel_air": { "per": "claim", "amount": 90000 },
+    "travel_ground": { "per": "claim", "amount": 15000 },
+    "software": { "per": "claim", "amount": 30000 },
+    "training": { "per": "claim", "amount": 60000 },
+    "office_supplies": { "per": "claim", "amount": 10000 },
+    "other": { "per": "claim", "amount": 5000 }
+  },
+  "high_severity_ratio": 1.5
+}
