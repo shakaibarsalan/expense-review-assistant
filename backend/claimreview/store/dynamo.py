@@ -102,7 +102,7 @@ class DynamoRepository:
         }
         if record.status == "pending":
             item["gsi1pk"] = QUEUE_PK
-            item["gsi1sk"] = f"{record.decision.priority}#{record.submitted_at.isoformat()}#{record.id}"
+            item["gsi1sk"] = f"{record.queue_priority}#{record.submitted_at.isoformat()}#{record.id}"
         self.table.put_item(Item=item)
 
     def get_claim(self, claim_id: str) -> ClaimRecord | None:

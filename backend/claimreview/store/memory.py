@@ -48,7 +48,7 @@ class MemoryRepository:
 
     def list_queue(self, limit: int = 50) -> list[ClaimRecord]:
         pending = [r for r in self._claims.values() if r.status == "pending"]
-        pending.sort(key=lambda r: (r.decision.priority, r.submitted_at, r.id))
+        pending.sort(key=lambda r: (r.queue_priority, r.submitted_at, r.id))
         return [r.model_copy(deep=True) for r in pending[:limit]]
 
     def list_for_employee(self, employee_id: str, limit: int = 50) -> list[ClaimRecord]:

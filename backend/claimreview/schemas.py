@@ -185,6 +185,9 @@ class ClaimRecord(BaseModel):
     decision: Decision
     status: Literal["pending", "decided"] = "pending"
     shadow: bool = True
+    # Queue order. In shadow mode it ignores the AI's flags: a claim jumping to
+    # the top of the queue would tell the reviewer what the AI thinks.
+    queue_priority: int = Field(default=3, ge=1, le=3)
     ai_model: str | None = None
     prompt_version: str | None = None
     human_decision: HumanDecision | None = None

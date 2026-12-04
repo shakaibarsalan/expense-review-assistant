@@ -156,3 +156,15 @@ def test_policy_assistant_tool_loop_and_citation_check():
     tr = provider.requests[1].messages[2]["content"][0]["toolResult"]
     assert tr["toolUseId"] == "t1"
     assert tr["content"][0]["json"]["results"][0]["id"]
+
+
+def test_shadow_mode_queue_order_ignores_ai_flags():
+    svc, _ = service([
+        tool_use_response("record_assessment", assessment_payload(personal=0.95)),
+        tool_use_response("record_assessment", assessment_payload(personal=0.95)),
+    ])
+    shadow = svc.submit(claim(amount="1000", receipt_id="R-0101"), employee_id="emp-1", now=NOW)
+    assert shadow.decision.priority == 1 and shadow.queue_priority == 3
+    svc.update_ai_settings(ai_enabled=None, shadow_mode=False, actor="admin-1")
+    advisory = svc.submit(claim(amount="1100", receipt_id="R-0102"), employee_id="emp-1", now=NOW)
+    assert advisory.queue_priority == 1

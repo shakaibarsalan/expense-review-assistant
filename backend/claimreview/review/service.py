@@ -158,6 +158,9 @@ class ReviewService:
         now: datetime,
         claim_id: str | None = None,
     ) -> ClaimRecord:
+        shadow = self.ai_settings().shadow_mode
+        rule_flags = [f for f in decision.flags if f.source == "rule"]
+        queue_priority = decide(rule_flags, None).priority if shadow else decision.priority
         record = ClaimRecord(
             id=claim_id or new_claim_id(now),
             employee_id=employee_id,
@@ -166,7 +169,8 @@ class ReviewService:
             claim=claim,
             amount_pkr=self.policy.to_pkr(claim.amount, claim.currency),
             decision=decision,
-            shadow=self.ai_settings().shadow_mode,
+            shadow=shadow,
+            queue_priority=queue_priority,
             ai_model=self.judge.provider.model if judged else None,
             prompt_version=PROMPT_VERSION if judged else None,
         )

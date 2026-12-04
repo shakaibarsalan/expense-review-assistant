@@ -36,7 +36,7 @@ def record(cid: str, *, employee="emp-1", priority=3, minutes=0, merchant="Hotel
     flags = [Flag(code="personal_expense", source="ai", severity="high", reason="r", score=0.93)] if priority == 1 else []
     return ClaimRecord(
         id=cid, employee_id=employee, submitted_at=T0 + timedelta(minutes=minutes), claim=claim,
-        amount_pkr=Decimal(amount), decision=Decision(recommendation="review" if flags else "approve", flags=flags, priority=priority, ai_status="ok"),
+        amount_pkr=Decimal(amount), queue_priority=priority, decision=Decision(recommendation="review" if flags else "approve", flags=flags, priority=priority, ai_status="ok"),
     )
 
 
