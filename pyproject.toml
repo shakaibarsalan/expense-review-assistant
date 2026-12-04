@@ -27,6 +27,7 @@ dev = [
     "moto[dynamodb,secretsmanager]>=5.0",
     "ruff>=0.6",
 ]
+embeddings = ["fastembed>=0.4"]
 
 [tool.setuptools.packages.find]
 where = ["backend"]
@@ -44,3 +45,9 @@ extend-exclude = ["frontend"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["claimreview", "evals"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["E731"]

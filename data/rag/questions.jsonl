@@ -1,0 +1,40 @@
+{"q": "Do I need a receipt for a 2,000 rupee taxi ride?", "relevant": ["receipts-1"]}
+{"q": "I lost the bill for a client dinner, what should I do?", "relevant": ["receipts-1"]}
+{"q": "Can I split one invoice over two claims?", "relevant": ["receipts-2", "duplicates-1"]}
+{"q": "How long after spending do I have to submit a claim?", "relevant": ["deadlines-1"]}
+{"q": "What exchange rate is used for dollars?", "relevant": ["currency-and-exchange-rates-2"]}
+{"q": "I paid in dirhams in Dubai, can I claim in AED?", "relevant": ["currency-and-exchange-rates-1", "currency-and-exchange-rates-2"]}
+{"q": "How much can we spend per head on a team lunch?", "relevant": ["meals-1"]}
+{"q": "Is my coffee at a cafe while working remotely covered?", "relevant": ["meals-2"]}
+{"q": "My wife joined me for dinner on a business trip, can I claim her meal?", "relevant": ["meals-2", "never-reimbursed-1"]}
+{"q": "What is the per person cap when taking a customer out to dinner?", "relevant": ["client-entertainment-1"]}
+{"q": "Do company staff count in the headcount for client dinners?", "relevant": ["client-entertainment-1"]}
+{"q": "We want to host officials from a government department, any rules?", "relevant": ["client-entertainment-2"]}
+{"q": "Can I buy a gift for a client and claim it as entertainment?", "relevant": ["client-entertainment-2"]}
+{"q": "Maximum fare for a return flight to Karachi?", "relevant": ["air-travel-1"]}
+{"q": "Is a business class upgrade reimbursed?", "relevant": ["air-travel-1"]}
+{"q": "I changed my flight for a family event, is the change fee covered?", "relevant": ["air-travel-2"]}
+{"q": "Is Careem from home to the office covered when I am running late?", "relevant": ["ground-transport-2"]}
+{"q": "How do I claim petrol for my own car on a work trip?", "relevant": ["ground-transport-2"]}
+{"q": "Which transport costs count as ground transport?", "relevant": ["ground-transport-1"]}
+{"q": "What is the nightly hotel limit?", "relevant": ["lodging-1"]}
+{"q": "Is hotel laundry reimbursed on a long trip?", "relevant": ["lodging-1"]}
+{"q": "Can I expense a Netflix subscription I sometimes use for research?", "relevant": ["software-and-subscriptions-2", "never-reimbursed-1"]}
+{"q": "Do I need approval before buying a software licence above the limit?", "relevant": ["software-and-subscriptions-1"]}
+{"q": "Is a certification exam fee covered?", "relevant": ["training-and-courses-1"]}
+{"q": "Where do I put the hotel for a conference I attend for training?", "relevant": ["training-and-courses-2"]}
+{"q": "Can I claim a new monitor for my desk?", "relevant": ["office-supplies-1"]}
+{"q": "Which category does a laptop bag go under?", "relevant": ["office-supplies-1", "choosing-the-category-1"]}
+{"q": "What category should a visa fee for a client trip use?", "relevant": ["other-expenses-1"]}
+{"q": "Is a gym membership reimbursable?", "relevant": ["never-reimbursed-1"]}
+{"q": "I got a speeding ticket driving to a client, will the company pay it?", "relevant": ["never-reimbursed-1"]}
+{"q": "I took a train instead of flying, which category is it?", "relevant": ["choosing-the-category-1"]}
+{"q": "Will my claim be refused if I pick the wrong category?", "relevant": ["choosing-the-category-2"]}
+{"q": "I paid the same shop the same amount twice in one day, is that a problem?", "relevant": ["duplicates-1"]}
+{"q": "Does the AI decide whether my claim is approved?", "relevant": ["how-claims-are-reviewed-1"]}
+{"q": "When is a claim marked high priority?", "relevant": ["how-claims-are-reviewed-2"]}
+{"q": "Do reviewers see what the AI thinks during shadow mode?", "relevant": ["how-claims-are-reviewed-3"]}
+{"q": "Is a bill with both personal and work items allowed?", "relevant": ["what-the-company-pays-for-2"]}
+{"q": "What counts as a good business purpose description?", "relevant": ["writing-the-business-purpose-1", "writing-the-business-purpose-2"]}
+{"q": "Is writing 'misc' in the description enough?", "relevant": ["writing-the-business-purpose-2"]}
+{"q": "If my manager says something different from the handbook, which applies?", "relevant": ["about-this-handbook-2"]}
