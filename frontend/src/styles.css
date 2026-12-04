@@ -8,6 +8,7 @@
   --danger: #a12d2d;
   --warn: #9a6a00;
   --ok: #2c6e3f;
+  --on-accent: #ffffff;
   color-scheme: light;
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -22,6 +23,7 @@
     --danger: #e07474;
     --warn: #d9a63a;
     --ok: #7cc08f;
+    --on-accent: #0f1a22;
     color-scheme: dark;
   }
 }
@@ -33,7 +35,7 @@ nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-bott
 .brand { font-weight: 600; margin-right: 12px; }
 .who { margin-left: auto; color: var(--muted); }
 button, .button {
-  font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
   padding: 6px 12px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block;
 }
 button:disabled { opacity: 0.6; cursor: default; }

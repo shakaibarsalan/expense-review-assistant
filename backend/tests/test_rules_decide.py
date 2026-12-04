@@ -46,7 +46,7 @@ def test_meal_limit_is_per_person():
     flags = run_rules(ctx(over), POLICY)
     assert codes(flags) == ["over_limit"]
     assert flags[0].severity == "medium"
-    assert "per person" in flags[0].reason
+    assert "for 3 people is over the PKR 3,500 per person limit (PKR 10,500 in total)" in flags[0].reason
 
 
 def test_foreign_currency_is_converted_before_the_limit():

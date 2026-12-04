@@ -65,7 +65,8 @@ def check_over_limit(ctx: RuleContext, policy: PolicyConfig) -> Flag | None:
         return None
     severity = "high" if ctx.amount_pkr > allowed * policy.high_severity_ratio else "medium"
     if units > 1:
-        detail = f"{_fmt(ctx.amount_pkr)} for {units} ({unit_word}) is over the {_fmt(limit.amount_pkr)} per {unit_word} limit ({_fmt(allowed)} in total)"
+        plural = {"person": "people", "night": "nights"}[unit_word]
+        detail = f"{_fmt(ctx.amount_pkr)} for {units} {plural} is over the {_fmt(limit.amount_pkr)} per {unit_word} limit ({_fmt(allowed)} in total)"
     else:
         detail = f"{_fmt(ctx.amount_pkr)} is over the {_fmt(limit.amount_pkr)} per {unit_word} limit"
     return Flag(code="over_limit", source="rule", severity=severity, reason=f"{detail} for {ctx.claim.category}.")
